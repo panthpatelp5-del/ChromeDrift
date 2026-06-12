@@ -7,13 +7,13 @@
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap');
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body, html {
             width: 100%; height: 100%; overflow: hidden;
-            background-color: #050508; font-family: 'Rajdhani', sans-serif;
+            background-color: #030305; font-family: 'Rajdhani', sans-serif;
             color: #fff; user-select: none;
         }
 
@@ -29,11 +29,11 @@
         #hud { display: none; padding: 20px; justify-content: center; position: absolute; width: 100%; top: 0; }
         .score-board {
             font-size: 3rem; font-weight: 700; display: flex; gap: 30px; align-items: center;
-            background: rgba(10, 10, 15, 0.8); padding: 5px 40px; border-radius: 15px;
-            border: 1px solid rgba(0, 243, 255, 0.2); backdrop-filter: blur(15px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            background: rgba(6, 6, 10, 0.85); padding: 5px 40px; border-radius: 15px;
+            border: 1px solid rgba(0, 243, 255, 0.3); backdrop-filter: blur(20px);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15);
         }
-        .timer-box { font-size: 2.5rem; color: #fff; background: #111; padding: 0 20px; border-radius: 8px; border: 1px solid #444; }
+        .timer-box { font-size: 2.5rem; color: #fff; background: #0c0c12; padding: 0 20px; border-radius: 8px; border: 1px solid #222533; }
         .score.player1 { color: #00f3ff; text-shadow: 0 0 20px #00f3ff; }
         .score.player2 { color: #ff0055; text-shadow: 0 0 20px #ff0055; }
         
@@ -46,7 +46,7 @@
 
         /* POST MATCH UI */
         #post-match-modal {
-            display: none; background: rgba(15, 20, 25, 0.95); padding: 50px;
+            display: none; background: rgba(10, 12, 18, 0.95); padding: 50px;
             border-radius: 20px; border: 2px solid #00f3ff;
             backdrop-filter: blur(20px); text-align: center; pointer-events: auto;
             box-shadow: 0 0 100px rgba(0, 243, 255, 0.3);
@@ -57,97 +57,186 @@
         .rematch-status { margin-top: 15px; font-size: 1.2rem; color: #ffaa00; }
 
         /* MAIN MENU ANIMATIONS & LAYOUT */
-        #menu-layer { pointer-events: auto; background: radial-gradient(circle at 75% 50%, transparent 10%, rgba(5,5,8,0.98) 90%); display: flex; }
-        .menu-left { width: 40%; height: 100%; padding: 80px 80px 80px 100px; display: flex; flex-direction: column; justify-content: center; z-index: 20; }
-        .menu-right { width: 60%; height: 100%; position: relative; cursor: grab; }
+        #menu-layer { pointer-events: auto; background: linear-gradient(135deg, rgba(3,5,10,0.95) 30%, transparent 100%); display: flex; }
+        .menu-left { width: 42%; height: 100%; padding: 40px 40px 40px 60px; display: flex; flex-direction: column; justify-content: space-between; z-index: 20; position: relative; }
+        .menu-right { width: 58%; height: 100%; position: relative; cursor: grab; }
         .menu-right:active { cursor: grabbing; }
 
         .menu-container {
-            background: rgba(10, 15, 20, 0.7); padding: 40px; border-radius: 15px;
-            border-left: 4px solid #00f3ff; backdrop-filter: blur(25px);
-            box-shadow: 30px 30px 60px rgba(0,0,0,0.6);
-            animation: slideIn 0.6s ease-out forwards;
+            background: rgba(8, 11, 18, 0.75); padding: 35px; border-radius: 15px;
+            border-left: 4px solid #00f3ff; border-top: 1px solid rgba(0,243,255,0.1);
+            backdrop-filter: blur(30px); box-shadow: 20px 20px 50px rgba(0,0,0,0.7);
+            animation: slideIn 0.5s cubic-bezier(0.19, 1, 0.22, 1) forwards; margin-top: auto; margin-bottom: auto;
         }
 
-        @keyframes slideIn { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: translateX(0); } }
 
-        h1 { font-size: 4.5rem; margin-bottom: 20px; letter-spacing: 4px; text-shadow: 0 0 30px rgba(0,243,255,0.6); }
-        h2 { font-size: 2rem; margin-bottom: 20px; color: #aaa; }
+        h1 { font-size: 4.2rem; margin-bottom: 15px; letter-spacing: 4px; text-shadow: 0 0 30px rgba(0,243,255,0.5); font-weight: 700; color: #fff; }
+        h2 { font-size: 2rem; margin-bottom: 20px; color: #8a94a6; letter-spacing: 1px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px;}
 
         .btn {
-            display: block; width: 100%; padding: 15px; margin: 12px 0;
-            background: linear-gradient(90deg, rgba(0,243,255,0.05), transparent);
-            border: 1px solid rgba(0,243,255,0.3); border-radius: 6px;
-            color: #fff; font-size: 1.4rem; font-family: 'Rajdhani', sans-serif; font-weight: 700;
-            cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s ease;
-            position: relative; overflow: hidden; pointer-events: auto;
+            display: block; width: 100%; padding: 14px; margin: 12px 0;
+            background: linear-gradient(90deg, rgba(0,243,255,0.08), transparent);
+            border: 1px solid rgba(0,243,255,0.25); border-radius: 6px;
+            color: #fff; font-size: 1.3rem; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: all 0.25s ease;
+            position: relative; overflow: hidden; pointer-events: auto; text-align: left; padding-left: 25px;
         }
-        .btn:hover { background: rgba(0,243,255,0.15); border-color: #00f3ff; box-shadow: 0 0 20px rgba(0,243,255,0.4); letter-spacing: 4px; }
-        .btn.red { border-color: rgba(255,0,85,0.3); background: linear-gradient(90deg, rgba(255,0,85,0.05), transparent); }
-        .btn.red:hover { background: rgba(255,0,85,0.15); border-color: #ff0055; box-shadow: 0 0 20px rgba(255,0,85,0.4); }
+        .btn::before { content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 100%; background: #00f3ff; transform: scaleY(0); transition: transform 0.2s ease; }
+        .btn:hover::before { transform: scaleY(1); }
+        .btn:hover { background: rgba(0,243,255,0.18); border-color: #00f3ff; box-shadow: 0 0 25px rgba(0,243,255,0.3); padding-left: 32px; letter-spacing: 3px; }
+        .btn.red { border-color: rgba(255,0,85,0.25); background: linear-gradient(90deg, rgba(255,0,85,0.08), transparent); }
+        .btn.red::before { background: #ff0055; }
+        .btn.red:hover { background: rgba(255,0,85,0.18); border-color: #ff0055; box-shadow: 0 0 25px rgba(255,0,85,0.3); }
 
         .sub-menu { display: none; }
         
         input[type="text"] {
-            width: 100%; padding: 15px; margin-bottom: 15px; background: rgba(0,0,0,0.5);
-            border: 1px solid #00f3ff; color: #00f3ff; font-size: 1.5rem; text-align: center; border-radius: 6px;
+            width: 100%; padding: 14px; margin-bottom: 15px; background: rgba(3,5,10,0.7);
+            border: 1px solid rgba(0,243,255,0.3); color: #00f3ff; font-size: 1.4rem; text-align: center; border-radius: 6px;
+            font-family: 'Rajdhani', sans-serif; font-weight: 600; outline: none; transition: border-color 0.3s;
         }
+        input[type="text"]:focus { border-color: #00f3ff; box-shadow: 0 0 15px rgba(0,243,255,0.2); }
 
-        .color-picker { display: flex; justify-content: flex-start; gap: 20px; margin: 30px 0; }
-        .color-swatch {
-            width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 3px solid transparent;
-            transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        /* GARAGE GRID */
+        .garage-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-height: 280px; overflow-y: auto; padding-right: 5px; margin-bottom: 20px;
         }
-        .color-swatch:hover, .color-swatch.active { transform: scale(1.3); border-color: #fff; }
+        .garage-grid::-webkit-scrollbar { width: 6px; }
+        .garage-grid::-webkit-scrollbar-thumb { background: rgba(0,243,255,0.3); border-radius: 3px; }
+        .garage-item {
+            background: rgba(20,25,40,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s;
+        }
+        .garage-item:hover { border-color: rgba(0,243,255,0.5); background: rgba(0,243,255,0.05); }
+        .garage-item.active { border-color: #00f3ff; background: rgba(0,243,255,0.15); box-shadow: 0 0 15px rgba(0,243,255,0.2); }
+        .garage-item div { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         /* FREE FIRE STYLE SOCIAL SLIDER */
         #social-slider {
-            position: fixed; top: 0; left: -25vw; width: 25vw; height: 100vh;
-            background: rgba(10, 15, 20, 0.95); border-right: 2px solid #00f3ff;
-            backdrop-filter: blur(20px); z-index: 100; transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            display: flex; flex-direction: column; pointer-events: auto;
+            position: fixed; top: 0; left: -28vw; width: 28vw; height: 100vh;
+            background: rgba(6, 9, 15, 0.96); border-right: 2px solid #00f3ff;
+            backdrop-filter: blur(25px); z-index: 100; transition: left 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex; flex-direction: column; pointer-events: auto; box-shadow: 15px 0 50px rgba(0,0,0,0.5);
         }
         #social-slider.open { left: 0; }
         .slider-toggle {
-            position: absolute; right: -40px; top: 50%; transform: translateY(-50%);
-            width: 40px; height: 100px; background: rgba(0, 243, 255, 0.2);
-            border: 2px solid #00f3ff; border-left: none; border-radius: 0 10px 10px 0;
+            position: absolute; right: -42px; top: 50%; transform: translateY(-50%);
+            width: 42px; height: 120px; background: rgba(6, 9, 15, 0.96);
+            border: 2px solid #00f3ff; border-left: none; border-radius: 0 12px 12px 0;
             display: flex; align-items: center; justify-content: center; cursor: pointer;
-            box-shadow: 10px 0 20px rgba(0,243,255,0.2); backdrop-filter: blur(10px); color: #00f3ff; writing-mode: vertical-rl; text-transform: uppercase; font-weight: bold; letter-spacing: 2px;
+            box-shadow: 10px 0 25px rgba(0,243,255,0.25); color: #00f3ff; writing-mode: vertical-rl; text-transform: uppercase; font-weight: 700; letter-spacing: 3px; font-size: 1.1rem;
         }
-        .social-content { padding: 20px; height: 100%; display: flex; flex-direction: column; }
-        .social-header { font-size: 1.5rem; margin-bottom: 15px; border-bottom: 1px solid rgba(0,243,255,0.3); padding-bottom: 10px; }
-        .friend-list { flex-grow: 1; overflow-y: auto; margin-bottom: 15px; }
-        .friend-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(0,0,0,0.6); margin-bottom: 5px; border-radius: 5px; border-left: 3px solid #ffaa00; }
-        .friend-btn { background: #00f3ff; border: none; color: #000; padding: 5px 15px; font-family: 'Rajdhani'; font-weight: bold; cursor: pointer; border-radius: 3px; }
-        #chat-box { height: 250px; display: flex; flex-direction: column; border-top: 1px solid rgba(0,243,255,0.3); padding-top: 15px; }
-        #chat-messages { flex-grow: 1; overflow-y: auto; font-size: 1rem; margin-bottom: 10px; color: #ccc; }
-        .chat-input-row { display: flex; gap: 5px; }
-        .chat-input-row input { margin: 0; font-size: 1.2rem; padding: 8px; width: 100%; }
+        .social-content { padding: 25px; height: 100%; display: flex; flex-direction: column; gap: 15px; }
+        .social-header { font-size: 1.6rem; font-weight: 700; border-bottom: 2px solid rgba(0,243,255,0.2); padding-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center; }
+        .friend-list { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .friend-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 6px; border-left: 4px solid #ffaa00; border-top: 1px solid rgba(255,255,255,0.05); }
+        .friend-btn { background: #00f3ff; border: none; color: #000; padding: 6px 14px; font-family: 'Rajdhani'; font-weight: 700; cursor: pointer; border-radius: 4px; text-transform: uppercase; font-size: 0.9rem; transition: transform 0.2s, background 0.2s; }
+        .friend-btn:hover { transform: scale(1.05); background: #fff; }
+        #chat-box { height: 260px; display: flex; flex-direction: column; border-top: 1px solid rgba(0,243,255,0.2); padding-top: 15px; }
+        #chat-messages { flex-grow: 1; overflow-y: auto; font-size: 1.1rem; margin-bottom: 10px; color: #e2e8f0; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; }
+        .chat-input-row { display: flex; gap: 8px; }
+        .chat-input-row input { margin: 0; font-size: 1.1rem; padding: 10px; text-align: left; }
 
-        .loader { display: none; font-size: 1.5rem; color: #00f3ff; margin-top: 15px; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; text-shadow: 0 0 20px #00f3ff; } 50% { opacity: 0.3; text-shadow: none; } }
+        /* FREE FIRE STYLE USER PROFILE CARD */
+        .profile-card {
+            position: absolute; top: 25px; left: 25px; display: flex; align-items: center; gap: 15px;
+            background: linear-gradient(135deg, rgba(12,16,28,0.85), rgba(6,8,15,0.85));
+            padding: 12px 25px 12px 15px; border-radius: 12px; border-left: 4px solid #ffaa00;
+            border-top: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); z-index: 30; cursor: pointer; pointer-events: auto;
+        }
+        .profile-card:hover { border-left-color: #00f3ff; }
+        .avatar-box {
+            width: 55px; height: 55px; background: #1a2238; border: 2px solid #ffaa00; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; color: #ffaa00;
+            text-shadow: 0 0 10px rgba(255,170,0,0.5);
+        }
+        .profile-info { display: flex; flex-direction: column; }
+        .profile-name { font-size: 1.4rem; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+        .profile-uid { font-size: 1rem; color: #a0aec0; font-family: monospace; }
+        .profile-rank { font-size: 0.9rem; font-weight: 600; color: #ffaa00; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+        /* PROFILE MODAL / MATCH HISTORY OVERLAY */
+        #profile-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(3,4,7,0.85); backdrop-filter: blur(15px); z-index: 200;
+            justify-content: center; align-items: center; pointer-events: auto;
+        }
+        .history-container {
+            background: #0b0e17; border: 2px solid #ffaa00; border-radius: 16px;
+            width: 500px; max-width: 90%; padding: 30px; box-shadow: 0 0 50px rgba(255,170,0,0.15);
+            display: flex; flex-direction: column; gap: 20px;
+        }
+        .history-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; }
+        .history-list { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; padding-right: 5px; }
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 12px 20px;
+            border-radius: 8px; font-weight: 600; font-size: 1.1rem;
+        }
+        .history-item.win { background: rgba(0, 243, 255, 0.1); border-left: 4px solid #00f3ff; }
+        .history-item.loss { background: rgba(255, 0, 85, 0.1); border-left: 4px solid #ff0055; }
+        .history-item.draw { background: rgba(255, 255, 255, 0.05); border-left: 4px solid #aaa; }
+        .history-outcome { text-transform: uppercase; font-weight: 700; letter-spacing: 1px; }
+        .history-outcome.win { color: #00f3ff; }
+        .history-outcome.loss { color: #ff0055; }
+        .history-outcome.draw { color: #aaa; }
+
+        /* NOTIFICATION POPUP */
+        #invite-toast {
+            position: fixed; bottom: 30px; right: -350px; width: 320px;
+            background: #0f1322; border: 2px solid #00f3ff; border-radius: 10px;
+            padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 500;
+            transition: right 0.4s cubic-bezier(0.19, 1, 0.22, 1); pointer-events: auto;
+            display: flex; flex-direction: column; gap: 15px;
+        }
+        #invite-toast.active { right: 30px; }
+        .toast-buttons { display: flex; gap: 10px; }
+        .toast-buttons button { flex: 1; }
+
+        /* GLOBAL AUDIO TOGGLE METER */
+        .audio-control-node {
+            position: absolute; bottom: 25px; left: 60px; z-index: 40; pointer-events: auto;
+            background: rgba(0,0,0,0.4); padding: 8px 15px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 700; letter-spacing: 1px;
+        }
+        .audio-control-node:hover { border-color: #00f3ff; color: #00f3ff; }
+
+        .loader { display: none; font-size: 1.4rem; color: #00f3ff; margin-top: 15px; animation: pulse 1.5s infinite; font-weight: 600;}
+        @keyframes pulse { 0%, 100% { opacity: 1; text-shadow: 0 0 15px #00f3ff; } 50% { opacity: 0.3; text-shadow: none; } }
     </style>
 </head>
 <body>
 
     <canvas id="gameCanvas" class="game-layer"></canvas>
 
+    <div class="audio-control-node" onclick="AudioEngine.toggleMute()">
+        <span id="audio-state-icon">🔊</span> AUDIO MATRIX ACTIVE
+    </div>
+
+    <div class="profile-card" onclick="ProfileSystem.openModal()">
+        <div class="avatar-box" id="p-avatar">G</div>
+        <div class="profile-info">
+            <div class="profile-name" id="p-name">Drifter_XXXX</div>
+            <div class="profile-uid" id="p-uid">UID: --------</div>
+            <div class="profile-rank">Grandmaster I</div>
+        </div>
+    </div>
+
     <div id="social-slider">
         <div class="slider-toggle" onclick="Social.toggle()">FRIENDS</div>
         <div class="social-content">
-            <div class="social-header">Friends & Lobby</div>
-            <div class="chat-input-row" style="margin-bottom:15px;">
-                <input type="text" id="friend-add-code" placeholder="Enter ID to Add" maxlength="6">
-                <button class="friend-btn" onclick="Social.addFriend()">Add</button>
+            <div class="social-header">Lobby & Friends</div>
+            <div class="chat-input-row">
+                <input type="text" id="friend-add-code" placeholder="Enter 8-Digit UID" maxlength="8">
+                <button class="friend-btn" onclick="Social.sendFriendRequest()">Invite</button>
             </div>
             <div class="friend-list" id="friend-list-ui"></div>
             
             <div id="chat-box">
-                <div class="social-header" id="chat-target">Global Chat</div>
+                <div class="social-header" id="chat-target">Global Feed</div>
                 <div id="chat-messages"></div>
                 <div class="chat-input-row">
-                    <input type="text" id="chat-input" placeholder="Message...">
+                    <input type="text" id="chat-input" placeholder="Transmit text...">
                     <button class="friend-btn" onclick="Social.sendMessage()">Send</button>
                 </div>
             </div>
@@ -164,85 +253,187 @@
         </div>
     </div>
 
-    <div id="overlay-layer">
-        <div class="center-text" id="center-message">3</div>
-        
-        <div id="post-match-modal">
-            <div class="victory-title" id="victory-text">PLAYER 1 WINS</div>
-            <div class="match-stats" id="match-stats-text">Score: 5 - 2</div>
-            <button class="btn" onclick="Game.toggleRematch()" id="btn-rematch">Play Again</button>
-            <button class="btn" onclick="Game.shareHighlight()">Share Highlight</button>
-            <button class="btn red" onclick="Game.exitToMenu()">Exit to Menu</button>
-            <div class="rematch-status" id="rematch-status-text"></div>
-        </div>
-    </div>
-
     <div id="menu-layer">
         <div class="menu-left">
             <div class="menu-container" id="menu-main">
                 <h1>CHROMEDRIFT</h1>
-                <button class="btn" onclick="Menu.show('menu-local')">Local Play</button>
-                <button class="btn" onclick="Menu.show('menu-online')">Online Lobby</button>
-                <button class="btn" onclick="Menu.show('menu-garage')">Garage</button>
+                <button class="btn" onclick="Menu.show('menu-local')">Local Playgrounds</button>
+                <button class="btn" onclick="Menu.show('menu-online')">Network Lobby Arena</button>
+                <button class="btn" onclick="Menu.show('menu-garage')">The Garage Vault</button>
             </div>
 
             <div class="menu-container sub-menu" id="menu-local">
-                <h2>Select Mode</h2>
-                <button class="btn" onclick="Game.initMatch('PVP')">Local PvP</button>
-                <button class="btn" onclick="Game.initMatch('BOT')">Vs AI Bot</button>
-                <button class="btn red" onclick="Menu.show('menu-main')">Back</button>
+                <h2>Select Arena Sub-Mode</h2>
+                <button class="btn" onclick="Game.initMatch('PVP')">Local PvP Split</button>
+                <button class="btn" onclick="Game.initMatch('BOT')">Vs Neural AI Bot</button>
+                <button class="btn red" onclick="Menu.show('menu-main')">Return</button>
             </div>
 
             <div class="menu-container sub-menu" id="menu-garage">
-                <h2>Customize Your Ride</h2>
-                <div class="color-picker">
-                    <div class="color-swatch active" style="background: #00f3ff; box-shadow: 0 0 20px #00f3ff;" onclick="Game.setPlayerColor('#00f3ff', this)"></div>
-                    <div class="color-swatch" style="background: #00ff66; box-shadow: 0 0 20px #00ff66;" onclick="Game.setPlayerColor('#00ff66', this)"></div>
-                    <div class="color-swatch" style="background: #ff0055; box-shadow: 0 0 20px #ff0055;" onclick="Game.setPlayerColor('#ff0055', this)"></div>
-                    <div class="color-swatch" style="background: #a200ff; box-shadow: 0 0 20px #a200ff;" onclick="Game.setPlayerColor('#a200ff', this)"></div>
-                    <div class="color-swatch" style="background: #ffffff; box-shadow: 0 0 20px #ffffff;" onclick="Game.setPlayerColor('#ffffff', this)"></div>
-                </div>
-                <button class="btn red" onclick="Menu.show('menu-main')">Save & Back</button>
+                <h2>Select Hyper-Car Chassis</h2>
+                <div class="garage-grid" id="garage-grid-target">
+                    </div>
+                <button class="btn red" onclick="Menu.show('menu-main')">Confirm Chassis</button>
             </div>
 
             <div class="menu-container sub-menu" id="menu-online">
-                <h2>Online Matchmaking</h2>
-                <p style="margin-bottom: 15px; color:#aaa;">Your ID: <strong id="my-peer-id" style="color:#00f3ff; font-size:1.5rem;">Generating...</strong></p>
-                <button class="btn" id="btn-host" onclick="Network.hostLobby()">Create Lobby</button>
-                <div style="margin: 20px 0; border-top: 1px solid rgba(0,243,255,0.2); padding-top: 20px;">
-                    <input type="text" id="join-code" placeholder="Friend's 6-Digit ID" maxlength="6">
-                    <button class="btn" onclick="Network.joinLobby()">Join Lobby</button>
+                <h2>Esports Matchmaking</h2>
+                <p style="margin-bottom: 15px; color:#a0aec0; font-size: 1.1rem;">Your Network ID: <strong id="my-peer-id" style="color:#00f3ff; font-size:1.4rem; font-family: monospace;">Syncing...</strong></p>
+                <button class="btn" id="btn-host" onclick="Network.hostLobby()">Deploy Host Relay</button>
+                <div style="margin: 20px 0; border-top: 1px solid rgba(0,243,255,0.15); padding-top: 20px;">
+                    <input type="text" id="join-code" placeholder="Opponent's 8-Digit UID" maxlength="8">
+                    <button class="btn" onclick="Network.joinLobby()">Connect via Relay</button>
                 </div>
                 
                 <div id="lobby-controls" style="display:none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #00f3ff;">
-                    <h3 style="color:#00f3ff; margin-bottom: 10px;">LOBBY ACTIVE</h3>
-                    <p id="lobby-players">Players: 1/2</p>
-                    <button class="btn" id="btn-start-multi" style="display:none; background:#ffaa00; color:#000;" onclick="Network.startMultiplayerMatch()">Start Match</button>
+                    <h3 style="color:#00f3ff; margin-bottom: 10px; font-size: 1.4rem;">RELAY TUNNEL ACTIVE</h3>
+                    <p id="lobby-players" style="font-size:1.2rem;">Chassis Connected: 1/2</p>
+                    <button class="btn" id="btn-start-multi" style="display:none; background:#ffaa00; color:#000; font-weight:700;" onclick="Network.startMultiplayerMatch()">Initialize Arena</button>
                 </div>
 
-                <div class="loader" id="net-status">Waiting...</div>
-                <button class="btn red" onclick="Network.leaveLobby(); Menu.show('menu-main')">Leave / Back</button>
+                <div class="loader" id="net-status">Broadcasting Signal...</div>
+                <button class="btn red" onclick="Network.leaveLobby(); Menu.show('menu-main')">Disconnect Tunnel</button>
             </div>
         </div>
-        <div class="menu-right" id="model-container">
+        <div class="menu-right" id="model-container"></div>
+    </div>
+
+    <div id="overlay-layer">
+        <div class="center-text" id="center-message">3</div>
+        
+        <div id="post-match-modal">
+            <div class="victory-title" id="victory-text">MATCH CONCLUDED</div>
+            <div class="match-stats" id="match-stats-text">Telemetry Matrix Null</div>
+            <button class="btn" onclick="Game.toggleRematch()" id="btn-rematch">Re-engage Simulation</button>
+            <button class="btn" onclick="Game.shareHighlight()">Export Highlight Metric</button>
+            <button class="btn red" onclick="Game.exitToMenu()">Purge Session</button>
+            <div class="rematch-status" id="rematch-status-text"></div>
+        </div>
+    </div>
+
+    <div id="profile-modal" onclick="ProfileSystem.closeModal(event)">
+        <div class="history-container">
+            <div class="history-header">
+                <h2 style="margin:0; border:none; padding:0; color:#ffaa00;">BATTLE DATA RECORD</h2>
+                <button class="friend-btn" style="background:#ff0055;" onclick="document.getElementById('profile-modal').style.display='none'">X</button>
             </div>
+            <div style="font-size:1.2rem; color:#cbd5e1;">Past 24-Hour Arena Records:</div>
+            <div class="history-list" id="history-list-target">
+                </div>
+        </div>
+    </div>
+
+    <div id="invite-toast">
+        <div style="font-size:1.3rem; font-weight:700; color:#00f3ff;" id="toast-title">INCOMING REQUEST</div>
+        <div style="font-size:1.1rem; color:#cbd5e1;" id="toast-msg">A player wants to log telemetry links.</div>
+        <div class="toast-buttons">
+            <button class="friend-btn" id="toast-accept-btn">ACCEPT</button>
+            <button class="friend-btn" style="background:#ff0055;" onclick="document.getElementById('invite-toast').classList.remove('active')">REJECT</button>
+        </div>
     </div>
 
 <script>
 /**
- * HYPER-REALISTIC 3D SHOWROOM (Three.js)
+ * AUDIO ENGINE SYSTEM (Synthesized via Web Audio API)
+ */
+const AudioEngine = {
+    ctx: null, bgmNode: null, gainNode: null, isMuted: false, sequenceTimer: null,
+    init() {
+        if (this.ctx) return;
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.gainNode = this.ctx.createGain();
+        this.gainNode.gain.setValueAtTime(0.25, this.ctx.currentTime);
+        this.gainNode.connect(this.ctx.destination);
+        this.startBgmMatrix();
+    },
+    startBgmMatrix() {
+        let step = 0;
+        const notes = [55, 55, 65.41, 55, 73.42, 55, 65.41, 82.41]; // Cyberpunk techno bass loop pattern
+        this.sequenceTimer = setInterval(() => {
+            if(this.isMuted || !this.ctx) return;
+            try {
+                let osc = this.ctx.createOscillator();
+                let g = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(notes[step % notes.length], this.ctx.currentTime);
+                g.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
+                osc.connect(g);
+                g.connect(this.gainNode);
+                osc.start(); osc.stop(this.ctx.currentTime + 0.25);
+                step++;
+            } catch(e){}
+        }, 140);
+    },
+    playCollisionSFX(type) {
+        this.init();
+        if (this.isMuted) return;
+        try {
+            let osc = this.ctx.createOscillator();
+            let gain = this.ctx.createGain();
+            osc.connect(gain); gain.connect(this.gainNode);
+            
+            if (type === 'ball') { // Quick elastic high pitch thump
+                osc.type = 'sine'; osc.frequency.setValueAtTime(280, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.15);
+                osc.start(); osc.stop(this.ctx.currentTime + 0.16);
+            } else if (type === 'boundary') { // Low metal concrete thud
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(120, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.6, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+                osc.start(); osc.stop(this.ctx.currentTime + 0.26);
+            } else if (type === 'car') { // Metallic structural screech crunch
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(450, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(150, this.ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.5, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
+                osc.start(); osc.stop(this.ctx.currentTime + 0.21);
+            }
+        } catch(e){}
+    },
+    toggleMute() {
+        this.isMuted = !this.isMuted;
+        document.getElementById('audio-state-icon').innerText = this.isMuted ? "🔇" : "🔊";
+    }
+};
+
+/**
+ * CAR LOGISTICS ENGINE MODEL INVENTORY
+ */
+const CarModels = [
+    { name: "Apex Shadow", color: "#00f3ff", mass: 1.0, length: 5.4, spoiler: 1.2 },
+    { name: "Cyber Pulse", color: "#ff0055", mass: 0.95, length: 5.0, spoiler: 0.8 },
+    { name: "Neon Wraith", color: "#00ff66", mass: 1.05, length: 5.3, spoiler: 1.4 },
+    { name: "Venom X-9", color: "#a200ff", mass: 1.1, length: 5.6, spoiler: 1.5 },
+    { name: "Chronos GT", color: "#ffaa00", mass: 1.0, length: 5.1, spoiler: 1.0 },
+    { name: "Alpha Spectre", color: "#ffffff", mass: 0.9, length: 4.8, spoiler: 0.7 },
+    { name: "Quantum Overdrive", color: "#ff00aa", mass: 1.0, length: 5.2, spoiler: 1.1 },
+    { name: "Volt Tempest", color: "#ffff00", mass: 0.98, length: 5.1, spoiler: 1.3 },
+    { name: "Shogun Drift", color: "#00eedd", mass: 1.05, length: 5.5, spoiler: 1.6 },
+    { name: "Vortex Racer", color: "#ff4400", mass: 1.0, length: 5.2, spoiler: 0.9 },
+    { name: "Horizon Hyper", color: "#00aaff", mass: 0.92, length: 4.9, spoiler: 0.8 },
+    { name: "Titan Interceptor", color: "#33ff33", mass: 1.2, length: 6.0, spoiler: 1.8 },
+    { name: "Apex Predator", color: "#cc0055", mass: 1.05, length: 5.3, spoiler: 1.2 },
+    { name: "Solar Flare", color: "#ff8800", mass: 1.0, length: 5.1, spoiler: 1.1 },
+    { name: "Nebula Cruiser", color: "#8800ff", mass: 1.15, length: 5.7, spoiler: 1.4 }
+];
+
+/**
+ * RECONSTRUCTED HIGH FIDELITY HYPER REALISTIC SHOWROOM INTERFACE
  */
 const ModelViewer = {
-    scene: null, camera: null, renderer: null, 
-    myCar: null, opponentCar: null,
-    targetRotation: -Math.PI / 6,
+    scene: null, camera: null, renderer: null, myCar: null, opponentCar: null,
+    targetRotation: -Math.PI / 6, activeIndex: 0, gridScene: null, gridPoints: null,
     
     init() {
         const container = document.getElementById('model-container');
         this.scene = new THREE.Scene();
         
         this.camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
-        this.camera.position.set(0, 5, 14);
+        this.camera.position.set(0, 6, 15);
         this.camera.lookAt(0, 0, 0);
 
         this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -251,91 +442,121 @@ const ModelViewer = {
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         container.appendChild(this.renderer.domElement);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
-        this.scene.add(ambientLight);
+        // Cyber Aesthetic Ambient Glow
+        this.scene.add(new THREE.AmbientLight(0xffffff, 0.4));
         
-        const spotLight = new THREE.SpotLight(0xffffff, 1.5);
-        spotLight.position.set(0, 10, 5);
+        const spotLight = new THREE.SpotLight(0xffffff, 2.0);
+        spotLight.position.set(5, 12, 8);
         spotLight.angle = Math.PI / 4;
-        spotLight.penumbra = 0.5;
+        spotLight.penumbra = 0.6;
         spotLight.castShadow = true;
         this.scene.add(spotLight);
 
-        const floorGeo = new THREE.PlaneGeometry(50, 50);
-        const floorMat = new THREE.ShadowMaterial({ opacity: 0.5 });
-        const floor = new THREE.Mesh(floorGeo, floorMat);
-        floor.rotation.x = -Math.PI / 2;
-        floor.receiveShadow = true;
-        this.scene.add(floor);
+        // Neon Matrix Ground Grid Integration
+        const gridGeo = new THREE.PlaneGeometry(60, 60, 30, 30);
+        const gridMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff, wireframe: true, transparent: true, opacity: 0.08 });
+        const grid = new THREE.Mesh(gridGeo, gridMat);
+        grid.rotation.x = -Math.PI / 2;
+        grid.position.y = -0.1;
+        this.scene.add(grid);
 
-        this.myCar = this.createHyperCar('#00f3ff');
-        this.scene.add(this.myCar);
+        this.loadCarModel(0);
 
         let isDragging = false, prevX = 0;
         container.addEventListener('mousedown', () => isDragging = true);
         window.addEventListener('mouseup', () => isDragging = false);
         container.addEventListener('mousemove', (e) => {
-            if (isDragging) this.targetRotation += (e.offsetX - prevX) * 0.01;
+            if (isDragging) this.targetRotation += (e.offsetX - prevX) * 0.015;
             prevX = e.offsetX;
         });
+
+        // Generate the UI grid selector menu inside the DOM natively
+        let gridHtml = '';
+        CarModels.forEach((car, index) => {
+            gridHtml += `
+                <div class="garage-item ${index===0?'active':''}" id="g-item-${index}" onclick="ModelViewer.selectChassis(${index})">
+                    <div style="width:24px; height:24px; border-radius:50%; background:${car.color}; margin:0 auto; box-shadow:0 0 10px ${car.color};"></div>
+                    <div>${car.name}</div>
+                </div>`;
+        });
+        document.getElementById('garage-grid-target').innerHTML = gridHtml;
 
         this.animate();
     },
 
-    createHyperCar(colorHex) {
-        const carGroup = new THREE.Group();
-        const paintMat = new THREE.MeshPhysicalMaterial({ color: colorHex, metalness: 0.6, roughness: 0.1, clearcoat: 1.0, clearcoatRoughness: 0.1 });
-        const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x050505, metalness: 0.9, roughness: 0.1, transmission: 0.5, transparent: true });
-        const carbonMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 });
+    selectChassis(idx) {
+        this.activeIndex = idx;
+        document.querySelectorAll('.garage-item').forEach(e => e.classList.remove('active'));
+        document.getElementById(`g-item-${idx}`).classList.add('active');
+        this.loadCarModel(idx);
+        
+        Game.playerColor = CarModels[idx].color;
+        Game.selectedModelIdx = idx;
+        
+        if (Network.conn && Network.conn.open) {
+            Network.conn.send({ type: 'LOBBY_INFO', color: Game.playerColor, modelIndex: idx });
+        }
+    },
 
-        const bodyGeo = new THREE.BoxGeometry(2.4, 0.4, 5.2);
+    loadCarModel(idx) {
+        if(this.myCar) this.scene.remove(this.myCar);
+        const design = CarModels[idx];
+        this.myCar = this.createHyperCarObject(design.color, design.length, design.spoiler);
+        this.scene.add(this.myCar);
+    },
+
+    createHyperCarObject(colorHex, length = 5.2, spoilerScale = 1.2) {
+        const carGroup = new THREE.Group();
+        const paintMat = new THREE.MeshPhysicalMaterial({ color: colorHex, metalness: 0.7, roughness: 0.15, clearcoat: 1.0 });
+        const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x020202, metalness: 0.9, transmission: 0.3, transparent: true });
+        const carbonMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0f, roughness: 0.7 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 0.9, roughness: 0.1 });
+
+        // Core Chassis Frame
+        const bodyGeo = new THREE.BoxGeometry(2.4, 0.45, length);
         const body = new THREE.Mesh(bodyGeo, paintMat); body.position.y = 0.5; body.castShadow = true; carGroup.add(body);
 
-        const noseGeo = new THREE.CylinderGeometry(1.2, 1.2, 2.4, 32, 1, false, 0, Math.PI);
-        noseGeo.rotateZ(Math.PI / 2); noseGeo.rotateY(Math.PI);
-        const nose = new THREE.Mesh(noseGeo, paintMat);
-        nose.position.set(0, 0.5, 2.6); nose.scale.set(1, 0.15, 0.8); nose.castShadow = true; carGroup.add(nose);
+        // Procedural Intake Nose Configuration
+        const noseGeo = new THREE.CylinderGeometry(1.1, 1.2, 2.4, 32); noseGeo.rotateZ(Math.PI / 2);
+        const nose = new THREE.Mesh(noseGeo, paintMat); nose.position.set(0, 0.42, length/2); nose.scale.set(1, 0.15, 0.8); carGroup.add(nose);
 
-        const cabinGeo = new THREE.BoxGeometry(1.6, 0.4, 2.2);
-        const cabin = new THREE.Mesh(cabinGeo, glassMat); cabin.position.set(0, 0.9, -0.2); cabin.castShadow = true; carGroup.add(cabin);
+        // Cockpit Shell
+        const cabinGeo = new THREE.BoxGeometry(1.5, 0.45, length * 0.4);
+        const cabin = new THREE.Mesh(cabinGeo, glassMat); cabin.position.set(0, 0.9, -length * 0.05); carGroup.add(cabin);
 
-        const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 32); wheelGeo.rotateZ(Math.PI / 2);
-        const rimGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.38, 8); rimGeo.rotateZ(Math.PI / 2);
-        const rimMat = new THREE.MeshStandardMaterial({ color: 0xaaaaaa, metalness: 0.9, roughness: 0.2 });
+        // Wheels Assembly
+        const wheelGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.4, 32); wheelGeo.rotateZ(Math.PI / 2);
+        const rimGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.42, 8); rimGeo.rotateZ(Math.PI / 2);
 
-        const positions = [ [-1.2, 0.45, 1.6], [1.2, 0.45, 1.6], [-1.2, 0.45, -1.6], [1.2, 0.45, -1.6] ];
+        const trackZ = length * 0.3;
+        const positions = [ [-1.25, 0.5, trackZ], [1.25, 0.5, trackZ], [-1.25, 0.5, -trackZ], [1.25, 0.5, -trackZ] ];
         positions.forEach(pos => {
             const wGroup = new THREE.Group();
-            const tire = new THREE.Mesh(wheelGeo, carbonMat); tire.castShadow = true;
-            const rim = new THREE.Mesh(rimGeo, rimMat);
-            wGroup.add(tire); wGroup.add(rim); wGroup.position.set(...pos); carGroup.add(wGroup);
+            wGroup.add(new THREE.Mesh(wheelGeo, carbonMat));
+            wGroup.add(new THREE.Mesh(rimGeo, rimMat));
+            wGroup.position.set(...pos); carGroup.add(wGroup);
         });
 
-        const spoilerGeo = new THREE.BoxGeometry(2.2, 0.05, 0.6);
-        const spoiler = new THREE.Mesh(spoilerGeo, carbonMat); spoiler.position.set(0, 1.1, -2.4); spoiler.castShadow = true; carGroup.add(spoiler);
-        const strutGeo = new THREE.BoxGeometry(0.1, 0.4, 0.1);
-        const s1 = new THREE.Mesh(strutGeo, carbonMat); s1.position.set(-0.8, 0.9, -2.4); carGroup.add(s1);
-        const s2 = new THREE.Mesh(strutGeo, carbonMat); s2.position.set(0.8, 0.9, -2.4); carGroup.add(s2);
+        // Tail Aerodynamics Configuration Matrix
+        const spoilerGeo = new THREE.BoxGeometry(2.4 * spoilerScale, 0.05, 0.7);
+        const spoiler = new THREE.Mesh(spoilerGeo, carbonMat); spoiler.position.set(0, 1.2, -length/2 + 0.2); carGroup.add(spoiler);
+        
+        const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 0.1), carbonMat); s1.position.set(-0.8, 0.95, -length/2 + 0.2); carGroup.add(s1);
+        const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 0.1), carbonMat); s2.position.set(0.8, 0.95, -length/2 + 0.2); carGroup.add(s2);
 
-        const lightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.1), lightMat); hl.position.set(0.8, 0.6, 2.6); carGroup.add(hl);
-        const hr = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.1), lightMat); hr.position.set(-0.8, 0.6, 2.6); carGroup.add(hr);
+        // Glowing Core Nodes (Headlights)
+        const hlMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.1), hlMat); l1.position.set(0.8, 0.55, length/2 + 0.05); carGroup.add(l1);
+        const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.1), hlMat); l2.position.set(-0.8, 0.55, length/2 + 0.05); carGroup.add(l2);
 
         return carGroup;
     },
 
-    updateColor(colorHex) {
-        if(this.myCar) {
-            this.myCar.children.forEach(c => {
-                if (c.material && c.material.clearcoat !== undefined) c.material.color.set(colorHex);
-            });
-        }
-    },
-
-    addOpponentCar(colorHex) {
+    addOpponentCar(colorHex, modelIdx = 1) {
         if (this.opponentCar) this.scene.remove(this.opponentCar);
-        this.opponentCar = this.createHyperCar(colorHex);
-        this.opponentCar.position.set(6.5, 0, -3.5);
+        let design = CarModels[modelIdx] || CarModels[1];
+        this.opponentCar = this.createHyperCarObject(colorHex, design.length, design.spoiler);
+        this.opponentCar.position.set(6.0, 0, -3.0);
         this.scene.add(this.opponentCar);
     },
 
@@ -348,14 +569,14 @@ const ModelViewer = {
         if(this.myCar) {
             this.myCar.rotation.y += (this.targetRotation - this.myCar.rotation.y) * 0.1;
             if(this.opponentCar) this.opponentCar.rotation.y = this.myCar.rotation.y;
-            this.targetRotation += 0.002;
+            this.targetRotation += 0.003;
         }
         this.renderer.render(this.scene, this.camera);
     }
 };
 
 /**
- * GAME MATH & TEXTURES
+ * VECTOR VECTOR ARITHMETIC CORE ENGINE
  */
 class Vector {
     constructor(x, y) { this.x = x; this.y = y; }
@@ -369,21 +590,24 @@ class Vector {
     static dot(v1, v2) { return v1.x * v2.x + v1.y * v2.y; }
 }
 
+/**
+ * VECTOR GRAPHICS STRUCTURAL ENVIRONMENT TEXTURES
+ */
 const Textures = {
     asphalt: null,
     generateAsphalt() {
         const c = document.createElement('canvas'); c.width = 512; c.height = 512;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#0a0a0c'; ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = '#06070c'; ctx.fillRect(0, 0, 512, 512);
         const imgData = ctx.getImageData(0, 0, 512, 512);
         for (let i = 0; i < imgData.data.length; i += 4) {
-            let noise = (Math.random() - 0.5) * 10;
+            let noise = (Math.random() - 0.5) * 8;
             imgData.data[i] = Math.max(0, Math.min(255, imgData.data[i] + noise));
             imgData.data[i+1] = Math.max(0, Math.min(255, imgData.data[i+1] + noise));
             imgData.data[i+2] = Math.max(0, Math.min(255, imgData.data[i+2] + noise));
         }
         ctx.putImageData(imgData, 0, 0);
-        ctx.strokeStyle = 'rgba(0, 243, 255, 0.03)'; ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.04)'; ctx.lineWidth = 1;
         for(let i = 0; i <= 512; i+=64) {
             ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
             ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
@@ -394,12 +618,15 @@ const Textures = {
 Textures.generateAsphalt();
 
 /**
- * INPUTS & ENTITIES
+ * HARDWARE HARDWIRED KEY INPUT MONITOR
  */
 const Input = {
     keys: {},
     init() {
-        window.addEventListener('keydown', e => this.keys[e.code] = true);
+        window.addEventListener('keydown', e => {
+            this.keys[e.code] = true;
+            if(['Space','ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code) && Game.state==='PLAYING') e.preventDefault();
+        });
         window.addEventListener('keyup', e => this.keys[e.code] = false);
     },
     getP1Inputs() {
@@ -417,11 +644,17 @@ const Input = {
 };
 Input.init();
 
+/**
+ * SYSTEM KINETIC SIMULATION OBJECTS (PHYSICS RUNTIME)
+ */
 class Car {
-    constructor(x, y, color, angleOffset = 0) {
+    constructor(x, y, color, angleOffset = 0, chassisIdx = 0) {
         this.pos = new Vector(x, y); this.vel = new Vector(0, 0);
-        this.angle = angleOffset; this.width = 44; this.height = 80;
-        this.color = color; this.accel = 0.85; this.friction = 0.95; this.turnSpeed = 0.08;
+        this.angle = angleOffset; this.width = 46; this.height = 84;
+        this.color = color; this.chassisIdx = chassisIdx;
+        const config = CarModels[chassisIdx] || CarModels[0];
+        this.accel = 0.88 * (2.0 - config.mass); 
+        this.friction = 0.95; this.turnSpeed = 0.085;
     }
     applyInputs(inputs) {
         let speed = this.vel.mag();
@@ -431,69 +664,78 @@ class Car {
         }
         if (inputs.throttle !== 0) {
             let force = new Vector(Math.cos(this.angle), Math.sin(this.angle));
-            let boostMult = inputs.boost ? 2.5 : 1;
+            let boostMult = inputs.boost ? 2.6 : 1;
             force.mult(inputs.throttle * this.accel * boostMult);
             this.vel.add(force);
-            if (inputs.boost && Math.random() > 0.5 && Game.networkMode !== 'CLIENT') {
+            if (inputs.boost && Math.random() > 0.4 && Game.networkMode !== 'CLIENT') {
                 let tailX = this.pos.x - Math.cos(this.angle) * this.height/2;
                 let tailY = this.pos.y - Math.sin(this.angle) * this.height/2;
-                Game.particles.push(new Particle(tailX, tailY, this.color));
+                Game.particles.push(new Particle(tailX, tailY, this.color, 'plasma'));
             }
         }
         this.vel.mult(this.friction); this.pos.add(this.vel);
-        if (this.pos.x < this.height/2) { this.pos.x = this.height/2; this.vel.x *= -0.5; }
-        if (this.pos.x > canvas.width - this.height/2) { this.pos.x = canvas.width - this.height/2; this.vel.x *= -0.5; }
-        if (this.pos.y < this.height/2) { this.pos.y = this.height/2; this.vel.y *= -0.5; }
-        if (this.pos.y > canvas.height - this.height/2) { this.pos.y = canvas.height - this.height/2; this.vel.y *= -0.5; }
+        
+        // Boundaries Intercept System & Spark Triggering Matrix
+        let buffer = this.height / 2;
+        let boundaryHit = false;
+        if (this.pos.x < buffer) { this.pos.x = buffer; this.vel.x *= -0.4; boundaryHit = true; }
+        if (this.pos.x > canvas.width - buffer) { this.pos.x = canvas.width - buffer; this.vel.x *= -0.4; boundaryHit = true; }
+        if (this.pos.y < buffer) { this.pos.y = buffer; this.vel.y *= -0.4; boundaryHit = true; }
+        if (this.pos.y > canvas.height - buffer) { this.pos.y = canvas.height - buffer; this.vel.y *= -0.4; boundaryHit = true; }
+        
+        if(boundaryHit && this.vel.mag() > 1.5) {
+            AudioEngine.playCollisionSFX('boundary');
+            Game.spawnSparks(this.pos.x, this.pos.y, '#ffffff');
+        }
     }
     draw(ctx) {
         ctx.save(); ctx.translate(this.pos.x, this.pos.y); ctx.rotate(this.angle);
-        ctx.shadowColor = this.color; ctx.shadowBlur = 15;
+        ctx.shadowColor = this.color; ctx.shadowBlur = 18;
         
-        ctx.fillStyle = '#050505'; 
-        ctx.fillRect(-this.height/2 + 10, -this.width/2 - 4, 20, 8); ctx.fillRect(-this.height/2 + 10,  this.width/2 - 4, 20, 8); 
-        ctx.fillRect( this.height/2 - 25, -this.width/2 - 4, 18, 8); ctx.fillRect( this.height/2 - 25,  this.width/2 - 4, 18, 8); 
+        ctx.fillStyle = '#020205'; 
+        ctx.fillRect(-this.height/2 + 8, -this.width/2 - 4, 22, 8); ctx.fillRect(-this.height/2 + 8,  this.width/2 - 4, 22, 8); 
+        ctx.fillRect( this.height/2 - 26, -this.width/2 - 4, 20, 8); ctx.fillRect( this.height/2 - 26,  this.width/2 - 4, 20, 8); 
 
         let bodyGrad = ctx.createLinearGradient(-this.height/2, 0, this.height/2, 0);
-        bodyGrad.addColorStop(0, '#111'); bodyGrad.addColorStop(0.5, this.color); bodyGrad.addColorStop(1, this.color);
+        bodyGrad.addColorStop(0, '#0c0e17'); bodyGrad.addColorStop(0.4, this.color); bodyGrad.addColorStop(1, this.color);
         ctx.fillStyle = bodyGrad; ctx.beginPath();
-        ctx.moveTo(-this.height/2, -this.width/2 + 5); ctx.lineTo(this.height/2 - 10, -this.width/2 + 5);
-        ctx.bezierCurveTo(this.height/2 + 10, -this.width/2 + 5, this.height/2 + 10, this.width/2 - 5, this.height/2 - 10, this.width/2 - 5);
-        ctx.lineTo(-this.height/2, this.width/2 - 5); ctx.closePath(); ctx.fill();
+        ctx.moveTo(-this.height/2, -this.width/2 + 6); ctx.lineTo(this.height/2 - 12, -this.width/2 + 6);
+        ctx.bezierCurveTo(this.height/2 + 12, -this.width/2 + 6, this.height/2 + 12, this.width/2 - 6, this.height/2 - 12, this.width/2 - 6);
+        ctx.lineTo(-this.height/2, this.width/2 - 6); ctx.closePath(); ctx.fill();
 
-        ctx.fillStyle = '#0a0a10'; ctx.beginPath(); 
-        ctx.moveTo(-5, -this.width/2 + 10); ctx.lineTo(15, -this.width/2 + 12);
-        ctx.lineTo(15, this.width/2 - 12); ctx.lineTo(-5, this.width/2 - 10); ctx.fill();
+        ctx.fillStyle = '#04060a'; ctx.beginPath(); 
+        ctx.moveTo(-6, -this.width/2 + 12); ctx.lineTo(16, -this.width/2 + 14);
+        ctx.lineTo(16, this.width/2 - 14); ctx.lineTo(-6, this.width/2 + -12); ctx.fill();
         ctx.restore();
     }
 }
 
 class Ball {
-    constructor(x, y) { this.pos = new Vector(x, y); this.vel = new Vector(0, 0); this.radius = 25; this.friction = 0.985; this.rotation = 0; }
+    constructor(x, y) { this.pos = new Vector(x, y); this.vel = new Vector(0, 0); this.radius = 26; this.friction = 0.988; this.rotation = 0; }
     update() {
         this.vel.mult(this.friction); this.pos.add(this.vel);
-        this.rotation += this.vel.mag() * 0.05;
+        this.rotation += this.vel.mag() * 0.04;
 
-        if (this.pos.y < this.radius) { this.pos.y = this.radius; this.vel.y *= -0.8; Game.triggerImpact(this.vel.mag()); }
-        if (this.pos.y > canvas.height - this.radius) { this.pos.y = canvas.height - this.radius; this.vel.y *= -0.8; Game.triggerImpact(this.vel.mag()); }
+        if (this.pos.y < this.radius) { this.pos.y = this.radius; this.vel.y *= -0.85; Game.triggerImpact(this.vel.mag()); AudioEngine.playCollisionSFX('boundary'); }
+        if (this.pos.y > canvas.height - this.radius) { this.pos.y = canvas.height - this.radius; this.vel.y *= -0.85; Game.triggerImpact(this.vel.mag()); AudioEngine.playCollisionSFX('boundary'); }
 
         let inGoalY = this.pos.y > canvas.height/2 - 160 && this.pos.y < canvas.height/2 + 160;
         if (this.pos.x < this.radius) {
             if (inGoalY) Game.handleGoal(2);
-            else { this.pos.x = this.radius; this.vel.x *= -0.8; Game.triggerImpact(this.vel.mag()); }
+            else { this.pos.x = this.radius; this.vel.x *= -0.85; Game.triggerImpact(this.vel.mag()); AudioEngine.playCollisionSFX('boundary'); }
         }
         if (this.pos.x > canvas.width - this.radius) {
             if (inGoalY) Game.handleGoal(1);
-            else { this.pos.x = canvas.width - this.radius; this.vel.x *= -0.8; Game.triggerImpact(this.vel.mag()); }
+            else { this.pos.x = canvas.width - this.radius; this.vel.x *= -0.85; Game.triggerImpact(this.vel.mag()); AudioEngine.playCollisionSFX('boundary'); }
         }
     }
     draw(ctx) {
         ctx.save(); ctx.translate(this.pos.x, this.pos.y); ctx.rotate(this.rotation);
-        ctx.shadowColor = '#fce205'; ctx.shadowBlur = 20;
-        let grad = ctx.createRadialGradient(0, 0, 5, 0, 0, this.radius);
-        grad.addColorStop(0, '#fff'); grad.addColorStop(1, '#fce205');
+        ctx.shadowColor = '#fce205'; ctx.shadowBlur = 25;
+        let grad = ctx.createRadialGradient(0, 0, 4, 0, 0, this.radius);
+        grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#fce205');
         ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0; ctx.strokeStyle = '#222'; ctx.lineWidth = 3;
+        ctx.shadowBlur = 0; ctx.strokeStyle = '#070913'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(0, 0, this.radius * 0.6, 0, Math.PI * 2);
         ctx.moveTo(-this.radius, 0); ctx.lineTo(this.radius, 0);
         ctx.moveTo(0, -this.radius); ctx.lineTo(0, this.radius); ctx.stroke();
@@ -502,15 +744,25 @@ class Ball {
 }
 
 class Particle {
-    constructor(x, y, color) {
-        this.pos = new Vector(x, y); this.vel = new Vector((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+    constructor(x, y, color, type = 'plasma') {
+        this.pos = new Vector(x, y); this.type = type;
+        this.vel = type === 'spark' ? 
+            new Vector((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16) : 
+            new Vector((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
         this.life = 1.0; this.color = color;
+        this.decay = type === 'spark' ? 0.045 : 0.025;
     }
-    update() { this.pos.add(this.vel); this.vel.mult(0.9); this.life -= 0.03; }
+    update() { this.pos.add(this.vel); this.vel.mult(0.92); this.life -= this.decay; }
     draw(ctx) {
         ctx.globalAlpha = Math.max(0, this.life); ctx.fillStyle = this.color;
-        ctx.beginPath(); ctx.arc(this.pos.x, this.pos.y, this.life * 4, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 1;
+        ctx.beginPath(); 
+        if(this.type === 'spark') {
+            ctx.shadowColor = '#ffcc00'; ctx.shadowBlur = 10;
+            ctx.fillRect(this.pos.x, this.pos.y, 4, 4);
+        } else {
+            ctx.arc(this.pos.x, this.pos.y, this.life * 5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0;
     }
 }
 
@@ -518,29 +770,87 @@ const BotAI = {
     lastUpdate: 0, delayedTarget: new Vector(0,0),
     getInputs(botCar, ball) {
         let now = performance.now();
-        if(now - this.lastUpdate > 150) {
-            this.delayedTarget = new Vector(ball.pos.x + ball.vel.x*5, ball.pos.y + ball.vel.y*5);
+        if(now - this.lastUpdate > 140) {
+            this.delayedTarget = new Vector(ball.pos.x + ball.vel.x * 4.5, ball.pos.y + ball.vel.y * 4.5);
             this.lastUpdate = now;
         }
-
         let toBall = Vector.sub(this.delayedTarget, botCar.pos);
         let dist = toBall.mag();
         let desiredAngle = Math.atan2(toBall.y, toBall.x);
         let currentAngle = botCar.angle % (Math.PI * 2);
-        
         if (currentAngle < -Math.PI) currentAngle += Math.PI * 2;
         if (currentAngle > Math.PI) currentAngle -= Math.PI * 2;
-        
         let angleDiff = desiredAngle - currentAngle;
         if (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
         if (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
-
-        let steer = 0; if (angleDiff > 0.1) steer = 0.8; else if (angleDiff < -0.1) steer = -0.8;
-        let throttle = 0.8; if (Math.abs(angleDiff) > Math.PI / 2) throttle = 0.2;
-        let boost = (Math.abs(angleDiff) < 0.2 && dist > 300);
+        let steer = 0; if (angleDiff > 0.08) steer = 0.85; else if (angleDiff < -0.08) steer = -0.85;
+        let throttle = 0.85; if (Math.abs(angleDiff) > Math.PI / 1.8) throttle = 0.15;
+        let boost = (Math.abs(angleDiff) < 0.18 && dist > 260);
         return { throttle, steer, boost };
     }
 }
+
+/**
+ * FREE FIRE RECONSTRUCTED IDENTIFICATION & STORAGE PERSISTENCE LAYER
+ */
+const ProfileSystem = {
+    uid: "", name: "", history: [],
+    init() {
+        let cachedUid = localStorage.getItem('cd_profile_uid');
+        let cachedName = localStorage.getItem('cd_profile_name');
+        let cachedHist = localStorage.getItem('cd_profile_history');
+        
+        if(!cachedUid) {
+            this.uid = Math.floor(10000000 + Math.random() * 90000000).toString(); // Stable 8-Digit UID
+            this.name = "Drifter_" + Math.floor(1000 + Math.random() * 9000);
+            localStorage.setItem('cd_profile_uid', this.uid);
+            localStorage.setItem('cd_profile_name', this.name);
+        } else {
+            this.uid = cachedUid; this.name = cachedName;
+        }
+        if(cachedHist) { this.history = JSON.parse(cachedHist); }
+        this.pruneOldHistory();
+        this.renderUIWidgets();
+    },
+    pruneOldHistory() {
+        const twentyFourHoursAgo = Date.now() - (24 * 60 * 60 * 1000); // Filter out old entries on initialization by parsing timestamps
+        this.history = this.history.filter(item => item.timestamp > twentyFourHoursAgo);
+        localStorage.setItem('cd_profile_history', JSON.stringify(this.history));
+    },
+    addRecord(mode, myScore, opScore, outcome) {
+        this.history.unshift({ mode, myScore, opScore, outcome, timestamp: Date.now() });
+        this.pruneOldHistory();
+        localStorage.setItem('cd_profile_history', JSON.stringify(this.history));
+        this.renderUIWidgets();
+    },
+    renderUIWidgets() {
+        document.getElementById('p-name').innerText = this.name;
+        document.getElementById('p-uid').innerText = "UID: " + this.uid;
+        document.getElementById('p-avatar').innerText = this.name.charAt(0).toUpperCase();
+        
+        let target = document.getElementById('history-list-target');
+        if(this.history.length === 0) {
+            target.innerHTML = `<div style="text-align:center; color:#718096; padding:20px;">No matches recorded in the past 24 hours.</div>`;
+            return;
+        }
+        let html = '';
+        this.history.forEach(item => {
+            let badge = item.outcome;
+            let timeStr = new Date(item.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            html += `
+                <div class="history-item ${badge}">
+                    <div>
+                        <span class="history-outcome ${badge}">${badge}</span>
+                        <div style="font-size:0.85rem; color:#718096;">${item.mode} @ ${timeStr}</div>
+                    </div>
+                    <div style="font-size:1.3rem; font-family:monospace;">${item.myScore} - ${item.opScore}</div>
+                </div>`;
+        });
+        target.innerHTML = html;
+    },
+    openModal() { document.getElementById('profile-modal').style.display = 'flex'; },
+    closeModal(e) { if(e.target.id === 'profile-modal') document.getElementById('profile-modal').style.display = 'none'; }
+};
 
 const Menu = {
     show(id) {
@@ -554,83 +864,142 @@ const Menu = {
     }
 };
 
+/**
+ * PEERJS PEER DRIVEN NETWORK INTERACTION RELAY (With Real-time Interactive Invitations)
+ */
 const Social = {
     friends: [],
     init() {
-        let saved = localStorage.getItem('vd_friends');
+        let saved = localStorage.getItem('cd_friends_cache');
         if(saved) this.friends = JSON.parse(saved);
         this.renderList();
     },
     toggle() { document.getElementById('social-slider').classList.toggle('open'); },
-    addFriend() {
-        let code = document.getElementById('friend-add-code').value.trim();
-        if(code.length === 6 && !this.friends.includes(code) && code !== Network.myId) {
-            this.friends.push(code); localStorage.setItem('vd_friends', JSON.stringify(this.friends));
-            this.renderList(); document.getElementById('friend-add-code').value = '';
-        }
+    sendFriendRequest() {
+        let targetUid = document.getElementById('friend-add-code').value.trim();
+        if(targetUid.length !== 8 || targetUid === ProfileSystem.uid) return alert("Invalid target system UID");
+        
+        Social.appendMessage("System", `Broadcasting linkage request to ${targetUid}...`, '#ffaa00');
+        
+        // Dynamic handshake connection to verify identity and deliver immediate real-time invitation packet
+        let handshakeConn = Network.peer.connect("CD-" + targetUid);
+        handshakeConn.on('open', () => {
+            handshakeConn.send({
+                type: 'FRIEND_REQUEST_INBOUND',
+                senderUid: ProfileSystem.uid,
+                senderName: ProfileSystem.name
+            });
+            setTimeout(() => handshakeConn.close(), 2000);
+        });
+        document.getElementById('friend-add-code').value = '';
     },
-    removeFriend(code) {
-        this.friends = this.friends.filter(f => f !== code);
-        localStorage.setItem('vd_friends', JSON.stringify(this.friends));
+    receiveRequestInbound(uid, name) {
+        AudioEngine.playCollisionSFX('ball');
+        const toast = document.getElementById('invite-toast');
+        document.getElementById('toast-title').innerText = "LINKAGE REQUEST";
+        document.getElementById('toast-msg').innerText = `${name} (${uid}) wants to log friend links.`;
+        
+        document.getElementById('toast-accept-btn').onclick = () => {
+            if(!this.friends.includes(uid)) {
+                this.friends.push(uid);
+                localStorage.setItem('cd_friends_cache', JSON.stringify(this.friends));
+                this.renderList();
+                // Send reciprocal validation back to sender node
+                let reciprocalConn = Network.peer.connect("CD-" + uid);
+                reciprocalConn.on('open', () => {
+                    reciprocalConn.send({ type: 'FRIEND_REQUEST_ACCEPTED', senderUid: ProfileSystem.uid });
+                    setTimeout(() => reciprocalConn.close(), 1000);
+                });
+            }
+            toast.classList.remove('active');
+        };
+        toast.classList.add('active');
+    },
+    removeFriend(uid) {
+        this.friends = this.friends.filter(f => f !== uid);
+        localStorage.setItem('cd_friends_cache', JSON.stringify(this.friends));
         this.renderList();
     },
     renderList() {
         let html = '';
         this.friends.forEach(f => {
-            html += `<div class="friend-item"><span>ID: <strong style="color:#00f3ff">${f}</strong></span>
-                <button class="friend-btn" style="background:#ff0055;" onclick="Social.removeFriend('${f}')">X</button></div>`;
+            html += `
+                <div class="friend-item">
+                    <span>ID: <strong style="color:#00f3ff">${f}</strong></span>
+                    <button class="friend-btn" style="background:#ff0055; padding:4px 10px;" onclick="Social.removeFriend('${f}')">Purge</button>
+                </div>`;
         });
         document.getElementById('friend-list-ui').innerHTML = html;
     },
     sendMessage() {
         let text = document.getElementById('chat-input').value;
         if(!text) return;
-        this.appendMessage(Network.myId || 'Me', text, '#00f3ff');
+        this.appendMessage(ProfileSystem.name, text, '#00f3ff');
         Network.broadcastChat(text);
         document.getElementById('chat-input').value = '';
     },
     appendMessage(sender, msg, color) {
         let box = document.getElementById('chat-messages');
-        box.innerHTML += `<div style="margin-bottom:5px;"><strong style="color:${color};">${sender}:</strong> ${msg}</div>`;
+        box.innerHTML += `<div style="margin-bottom:6px; font-size:0.95rem;"><strong style="color:${color};">${sender}:</strong> ${msg}</div>`;
         box.scrollTop = box.scrollHeight;
     }
 };
 
 const Network = {
-    peer: null, conn: null, myId: null, 
-    opponentColor: '#ff0055', isHost: false, remoteInputs: { throttle: 0, steer: 0, boost: false },
-    lastSyncTime: 0, lastInputStr: "",
+    peer: null, conn: null, myId: null, opponentColor: '#ff0055', isHost: false,
+    remoteInputs: { throttle: 0, steer: 0, boost: false }, lastSyncTime: 0, lastInputStr: "", remoteModelIndex: 0,
 
     initPeer() {
-        if (!this.peer) {
-            this.myId = Math.floor(100000 + Math.random() * 900000).toString();
-            document.getElementById('my-peer-id').innerText = this.myId;
-            this.peer = new Peer(this.myId);
-            this.peer.on('connection', conn => {
-                this.conn = conn; this.isHost = true; this.setupConnection();
+        ProfileSystem.init();
+        this.myId = "CD-" + ProfileSystem.uid;
+        document.getElementById('my-peer-id').innerText = ProfileSystem.uid;
+        
+        this.peer = new Peer(this.myId);
+        this.peer.on('connection', conn => {
+            // Check packet headers dynamically before committing to a gameplay session tunnel
+            conn.on('data', data => {
+                if(data.type === 'FRIEND_REQUEST_INBOUND') {
+                    Social.receiveRequestInbound(data.senderUid, data.senderName);
+                } else if(data.type === 'FRIEND_REQUEST_ACCEPTED') {
+                    if(!Social.friends.includes(data.senderUid)) {
+                        Social.friends.push(data.senderUid);
+                        localStorage.setItem('cd_friends_cache', JSON.stringify(Social.friends));
+                        Social.renderList();
+                        Social.appendMessage("System", `Link validated with Node ${data.senderUid}!`, '#00ff66');
+                    }
+                } else {
+                    // Forward directly to standard runtime listener matrix
+                    this.conn = conn;
+                    this.setupConnectionDataChannel(data);
+                }
             });
-            Social.init();
-        }
+        });
+        Social.init();
     },
 
     hostLobby() {
+        AudioEngine.init();
         document.getElementById('net-status').style.display = 'block';
-        document.getElementById('net-status').innerText = "Lobby Created. Waiting for opponent...";
+        document.getElementById('net-status').innerText = "Relay Tunnel open. Waiting for client client connection...";
         document.getElementById('btn-host').style.display = 'none';
         this.isHost = true;
     },
 
     joinLobby() {
+        AudioEngine.init();
         let code = document.getElementById('join-code').value.trim();
-        if (code.length !== 6) return alert("Enter a valid 6-digit code!");
+        if (code.length !== 8) return alert("Enter valid 8-digit target system UID!");
         document.getElementById('net-status').style.display = 'block';
-        document.getElementById('net-status').innerText = "Joining...";
+        document.getElementById('net-status').innerText = "Tunnelling to host...";
         this.isHost = false;
-        
-        let redSwatch = document.querySelectorAll('.color-swatch')[2];
-        if(redSwatch) Game.setPlayerColor('#ff0055', redSwatch);
 
-        this.conn = this.peer.connect(code);
+        this.conn = this.peer.connect("CD-" + code);
+        this.conn.on('open', () => {
+            document.getElementById('net-status').style.display = 'none';
+            document.getElementById('lobby-controls').style.display = 'block';
+            document.getElementById('lobby-players').innerText = "Chassis Connected: 2/2";
+            this.conn.send({ type: 'LOBBY_INFO', color: Game.playerColor, modelIndex: Game.selectedModelIdx });
+        });
         this.setupConnection();
     },
 
@@ -643,45 +1012,46 @@ const Network = {
     },
 
     setupConnection() {
-        this.conn.on('open', () => {
-            document.getElementById('net-status').style.display = 'none';
-            document.getElementById('lobby-controls').style.display = 'block';
-            document.getElementById('lobby-players').innerText = "Players: 2/2";
-            if(this.isHost) document.getElementById('btn-start-multi').style.display = 'block';
-            this.conn.send({ type: 'LOBBY_INFO', color: Game.playerColor });
-        });
+        this.conn.on('data', data => this.setupConnectionDataChannel(data));
+    },
 
-        this.conn.on('data', data => {
-            if (data.type === 'LOBBY_INFO') {
-                this.opponentColor = data.color;
-                ModelViewer.addOpponentCar(this.opponentColor);
-                if(!this.isHost) this.conn.send({ type: 'LOBBY_INFO', color: Game.playerColor });
+    setupConnectionDataChannel(data) {
+        // Redundant catch to display lobby controls if packet opened directly inside inbound host listener matrix
+        document.getElementById('net-status').style.display = 'none';
+        document.getElementById('lobby-controls').style.display = 'block';
+        document.getElementById('lobby-players').innerText = "Chassis Connected: 2/2";
+        if(this.isHost) document.getElementById('btn-start-multi').style.display = 'block';
+
+        if (data.type === 'LOBBY_INFO') {
+            this.opponentColor = data.color;
+            this.remoteModelIndex = data.modelIndex || 0;
+            ModelViewer.addOpponentCar(this.opponentColor, this.remoteModelIndex);
+            if(!this.isHost) this.conn.send({ type: 'LOBBY_INFO', color: Game.playerColor, modelIndex: Game.selectedModelIdx });
+        }
+        else if (data.type === 'CHAT') { Social.appendMessage("Remote Node", data.msg, '#ffaa00'); }
+        else if (data.type === 'START_MATCH') { Game.initMatch('ONLINE', 'CLIENT'); }
+        else if (data.type === 'SYNC') {
+            if (!this.isHost) {
+                Game.car1.pos.x = data.c1x; Game.car1.pos.y = data.c1y; Game.car1.angle = data.c1a;
+                Game.car2.pos.x = data.c2x; Game.car2.pos.y = data.c2y; Game.car2.angle = data.c2a;
+                Game.ball.pos.x = data.bx;  Game.ball.pos.y = data.by;
+                if(data.timer !== undefined) Game.updateTimerUI(data.timer);
             }
-            else if (data.type === 'CHAT') { Social.appendMessage(this.conn.peer, data.msg, '#ffaa00'); }
-            else if (data.type === 'START_MATCH') { Game.initMatch('ONLINE', 'CLIENT'); }
-            else if (data.type === 'SYNC') {
-                if (!this.isHost) {
-                    Game.car1.pos.x = data.c1x; Game.car1.pos.y = data.c1y; Game.car1.angle = data.c1a;
-                    Game.car2.pos.x = data.c2x; Game.car2.pos.y = data.c2y; Game.car2.angle = data.c2a;
-                    Game.ball.pos.x = data.bx;  Game.ball.pos.y = data.by;
-                    if(data.timer !== undefined) Game.updateTimerUI(data.timer);
-                }
-            }
-            else if (data.type === 'SCORE') {
-                Game.scores = data.score;
-                document.getElementById(`score1`).innerText = Game.scores[0];
-                document.getElementById(`score2`).innerText = Game.scores[1];
-            }
-            else if (data.type === 'INPUT') { if (this.isHost) this.remoteInputs = data.inputs; }
-            else if (data.type === 'STATE_CHANGE') {
-                if(data.state === 'GOAL') Game.flashCenterMessage('GOAL!');
-                if(data.state === 'RESTARTING') Game.runCountdown();
-                if(data.state === 'GAME_OVER') Game.triggerGameOver();
-            }
-            else if (data.type === 'REMATCH_READY') {
-                Game.remoteRematchReady = true; Game.checkRematch();
-            }
-        });
+        }
+        else if (data.type === 'SCORE') {
+            Game.scores = data.score;
+            document.getElementById(`score1`).innerText = Game.scores[0];
+            document.getElementById(`score2`).innerText = Game.scores[1];
+        }
+        else if (data.type === 'INPUT') { if (this.isHost) this.remoteInputs = data.inputs; }
+        else if (data.type === 'STATE_CHANGE') {
+            if(data.state === 'GOAL') Game.flashCenterMessage('GOAL SCORED');
+            if(data.state === 'RESTARTING') Game.runCountdown();
+            if(data.state === 'GAME_OVER') Game.triggerGameOver();
+        }
+        else if (data.type === 'REMATCH_READY') {
+            Game.remoteRematchReady = true; Game.checkRematch();
+        }
     },
 
     startMultiplayerMatch() {
@@ -698,7 +1068,7 @@ const Network = {
     syncState() {
         if (!this.conn || !this.conn.open || !this.isHost) return;
         let now = performance.now();
-        if (now - this.lastSyncTime > 30) {
+        if (now - this.lastSyncTime > 25) {
             this.lastSyncTime = now;
             this.conn.send({
                 type: 'SYNC',
@@ -722,22 +1092,18 @@ const Network = {
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+/**
+ * ENGINE MASTER GAMEPLAY LOGIC SYSTEM
+ */
 const Game = {
     state: 'MENU', gameMode: 'PVP', networkMode: 'LOCAL',
-    car1: null, car2: null, ball: null, particles: [],
+    car1: null, car2: null, ball: null, particles: [], selectedModelIdx: 0,
     screenShake: 0, scores: [0, 0], playerColor: '#00f3ff',
     loopRef: null, physicsWorker: null, lastTime: 0, matchTimer: 300,
     localRematchReady: false, remoteRematchReady: false,
 
-    setPlayerColor(color, el) {
-        this.playerColor = color;
-        document.querySelectorAll('.color-swatch').forEach(e => e.classList.remove('active'));
-        if(el) el.classList.add('active');
-        ModelViewer.updateColor(color);
-        if(Network.conn && Network.conn.open) Network.conn.send({ type: 'LOBBY_INFO', color: color });
-    },
-
     initMatch(gameMode, netMode = 'LOCAL') {
+        AudioEngine.init();
         this.gameMode = gameMode; this.networkMode = netMode;
         this.scores = [0, 0]; this.matchTimer = 300;
         document.getElementById(`score1`).innerText = 0; document.getElementById(`score2`).innerText = 0;
@@ -770,13 +1136,16 @@ const Game = {
     resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; },
 
     resetPositions() {
+        let p1Chassis = this.selectedModelIdx;
+        let p2Chassis = this.gameMode === 'ONLINE' ? Network.remoteModelIndex : 1;
+        
         if (this.networkMode === 'CLIENT') {
-            this.car1 = new Car(canvas.width * 0.15, canvas.height / 2, Network.opponentColor, 0);
-            this.car2 = new Car(canvas.width * 0.85, canvas.height / 2, this.playerColor, Math.PI);
+            this.car1 = new Car(canvas.width * 0.15, canvas.height / 2, Network.opponentColor, 0, p2Chassis);
+            this.car2 = new Car(canvas.width * 0.85, canvas.height / 2, this.playerColor, Math.PI, p1Chassis);
         } else {
-            this.car1 = new Car(canvas.width * 0.15, canvas.height / 2, this.playerColor, 0);
+            this.car1 = new Car(canvas.width * 0.15, canvas.height / 2, this.playerColor, 0, p1Chassis);
             let c2Color = this.gameMode === 'ONLINE' ? Network.opponentColor : '#ff0055';
-            this.car2 = new Car(canvas.width * 0.85, canvas.height / 2, c2Color, Math.PI);
+            this.car2 = new Car(canvas.width * 0.85, canvas.height / 2, c2Color, Math.PI, p2Chassis);
         }
         this.ball = new Ball(canvas.width / 2, canvas.height / 2);
         this.particles = [];
@@ -787,12 +1156,12 @@ const Game = {
         const msg = document.getElementById('center-message');
         for(let i = 3; i > 0; i--) {
             msg.innerText = i; msg.classList.add('active');
-            await new Promise(r => setTimeout(r, 800));
+            await new Promise(r => setTimeout(r, 750));
             msg.classList.remove('active');
-            await new Promise(r => setTimeout(r, 200));
+            await new Promise(r => setTimeout(r, 150));
         }
-        msg.innerText = "DRIFT!"; msg.classList.add('active');
-        await new Promise(r => setTimeout(r, 800));
+        msg.innerText = "ENGAGE!"; msg.classList.add('active');
+        await new Promise(r => setTimeout(r, 750));
         msg.classList.remove('active');
         this.state = 'PLAYING';
         this.lastTime = performance.now();
@@ -801,10 +1170,16 @@ const Game = {
     flashCenterMessage(text) {
         const msg = document.getElementById('center-message');
         msg.innerText = text; msg.classList.add('active');
-        setTimeout(() => msg.classList.remove('active'), 2000);
+        setTimeout(() => msg.classList.remove('active'), 1800);
     },
 
-    triggerImpact(force) { this.screenShake = Math.min(20, force * 0.8); },
+    triggerImpact(force) { this.screenShake = Math.min(24, force * 0.85); },
+
+    spawnSparks(x, y, color) {
+        for(let i=0; i<12; i++) {
+            this.particles.push(new Particle(x, y, color, 'spark'));
+        }
+    },
 
     handleGoal(player) {
         if (this.state !== 'PLAYING' || this.networkMode === 'CLIENT') return;
@@ -817,10 +1192,11 @@ const Game = {
             Network.conn.send({ type: 'STATE_CHANGE', state: 'GOAL' });
         }
 
-        this.triggerImpact(30);
-        for (let i = 0; i < 150; i++) this.particles.push(new Particle(this.ball.pos.x, this.ball.pos.y, player === 1 ? this.car1.color : this.car2.color));
+        this.triggerImpact(35);
+        AudioEngine.playCollisionSFX('boundary');
+        for (let i = 0; i < 140; i++) this.particles.push(new Particle(this.ball.pos.x, this.ball.pos.y, player === 1 ? this.car1.color : this.car2.color, 'plasma'));
         
-        this.flashCenterMessage('GOAL!');
+        this.flashCenterMessage('GOAL SCORED');
         setTimeout(() => {
             this.resetPositions();
             if (this.networkMode === 'HOST') Network.conn.send({ type: 'STATE_CHANGE', state: 'RESTARTING' });
@@ -838,28 +1214,38 @@ const Game = {
         this.state = 'POST_MATCH';
         document.getElementById('post-match-modal').style.display = 'flex';
         
-        let winText = "DRAW";
-        if (this.scores[0] > this.scores[1]) winText = "PLAYER 1 WINS!";
-        if (this.scores[1] > this.scores[0]) winText = "PLAYER 2 WINS!";
+        let winText = "EQUILIBRIUM DRAW";
+        let outcome = "draw";
+        let p1Score = this.scores[0];
+        let p2Score = this.scores[1];
+
+        if (p1Score > p2Score) { winText = "PLAYER 1 DOMINATES"; outcome = (this.networkMode === 'CLIENT') ? "loss" : "win"; }
+        if (p2Score > p1Score) { winText = "PLAYER 2 DOMINATES"; outcome = (this.networkMode === 'CLIENT') ? "win" : "loss"; }
+        
         if (this.gameMode === 'ONLINE' && this.networkMode === 'CLIENT') {
-            if (this.scores[1] > this.scores[0]) winText = "YOU WIN!";
-            else if (this.scores[0] > this.scores[1]) winText = "YOU LOSE!";
+            if (p2Score > p1Score) winText = "VICTORY ATTAINED";
+            else if (p1Score > p2Score) winText = "TACTICAL DEFEAT";
         }
 
         document.getElementById('victory-text').innerText = winText;
-        document.getElementById('match-stats-text').innerText = `Final Score: ${this.scores[0]} - ${this.scores[1]}`;
+        document.getElementById('match-stats-text').innerText = `Final Score Metric: ${p1Score} - ${p2Score}`;
         
+        // Push record permanently into the Free Fire ledger mechanism
+        let recordedMyScore = (this.networkMode === 'CLIENT') ? p2Score : p1Score;
+        let recordedOpScore = (this.networkMode === 'CLIENT') ? p1Score : p2Score;
+        ProfileSystem.addRecord(this.gameMode, recordedMyScore, recordedOpScore, outcome);
+
         this.localRematchReady = false; this.remoteRematchReady = false;
-        document.getElementById('btn-rematch').innerText = "Play Again";
+        document.getElementById('btn-rematch').innerText = "Re-engage Simulation";
         document.getElementById('rematch-status-text').innerText = "";
     },
 
     toggleRematch() {
         this.localRematchReady = !this.localRematchReady;
-        document.getElementById('btn-rematch').innerText = this.localRematchReady ? "Waiting..." : "Play Again";
+        document.getElementById('btn-rematch').innerText = this.localRematchReady ? "Awaiting Node Sync..." : "Re-engage Simulation";
         if(this.gameMode === 'ONLINE' && Network.conn) {
             Network.conn.send({ type: 'REMATCH_READY' });
-            document.getElementById('rematch-status-text').innerText = "Waiting for opponent...";
+            document.getElementById('rematch-status-text').innerText = "Broadcasting rematch intent...";
         }
         this.checkRematch();
     },
@@ -882,8 +1268,8 @@ const Game = {
     },
 
     shareHighlight() {
-        let text = `I just played ChromeDrift! Score: ${this.scores[0]} - ${this.scores[1]}`;
-        navigator.clipboard.writeText(text).then(() => alert("Highlight copied to clipboard!"));
+        let text = `I just dominated ChromeDrift Pro! Telemetry Matrix: ${this.scores[0]} - ${this.scores[1]}`;
+        navigator.clipboard.writeText(text).then(() => alert("Telemetry signature copied to system clipboard."));
     },
 
     checkCollision(car, ball) {
@@ -904,11 +1290,36 @@ const Game = {
 
             ball.pos.add(Vector.mult(normal, penetration));
             let carVelocityTransfer = Vector.dot(car.vel, normal);
-            let hitStrength = Math.max(8, carVelocityTransfer * 2); 
+            let hitStrength = Math.max(9, carVelocityTransfer * 2.2); 
             
             ball.vel.add(Vector.mult(normal, hitStrength));
             this.triggerImpact(hitStrength);
-            for(let i=0; i<8; i++) this.particles.push(new Particle(ball.pos.x - normal.x*ball.radius, ball.pos.y - normal.y*ball.radius, '#fff'));
+            AudioEngine.playCollisionSFX('ball');
+            this.spawnSparks(ball.pos.x - normal.x*ball.radius, ball.pos.y - normal.y*ball.radius, '#ffaa00');
+        }
+    },
+
+    checkCarToCarCollision(c1, c2) {
+        let dist = Vector.sub(c1.pos, c2.pos).mag();
+        let scope = (c1.width + c2.width) / 1.4;
+        if(dist < scope) {
+            let pushForce = Vector.sub(c1.pos, c2.pos);
+            let mag = pushForce.mag();
+            if(mag === 0) return;
+            pushForce.mult(1 / mag);
+            
+            // Rebound physics displacement
+            c1.pos.add(Vector.mult(pushForce, 2));
+            c2.pos.sub(Vector.mult(pushForce, 2));
+            
+            let temp = c1.vel.copy();
+            c1.vel.add(c2.vel).mult(0.5);
+            c2.vel.add(temp).mult(0.5);
+            
+            AudioEngine.playCollisionSFX('car');
+            let dynamicMidpointX = (c1.pos.x + c2.pos.x) / 2;
+            let dynamicMidpointY = (c1.pos.y + c2.pos.y) / 2;
+            this.spawnSparks(dynamicMidpointX, dynamicMidpointY, '#ff0055');
         }
     },
 
@@ -918,16 +1329,15 @@ const Game = {
             ctx.fillStyle = pat; ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
 
-        ctx.strokeStyle = 'rgba(0, 243, 255, 0.2)'; ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.15)'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
         ctx.beginPath(); ctx.arc(canvas.width / 2, canvas.height / 2, 120, 0, Math.PI * 2); ctx.stroke();
 
         let gY1 = canvas.height/2 - 160; let gY2 = canvas.height/2 + 160;
-        
         let leftColor = this.networkMode === 'CLIENT' ? Network.opponentColor : this.playerColor;
         let rightColor = this.networkMode === 'CLIENT' ? this.playerColor : (this.gameMode === 'ONLINE' ? Network.opponentColor : '#ff0055');
 
-        ctx.shadowBlur = 30;
+        ctx.shadowBlur = 35;
         ctx.shadowColor = leftColor; ctx.strokeStyle = leftColor; ctx.lineWidth = 8;
         ctx.beginPath(); ctx.moveTo(0, gY1); ctx.lineTo(0, gY2); ctx.stroke();
         ctx.beginPath(); ctx.rect(-10, gY1, 150, 320); ctx.lineWidth = 2; ctx.stroke();
@@ -960,13 +1370,14 @@ const Game = {
             if (this.gameMode === 'PVP') { i1 = Input.getP1Inputs(); i2 = Input.getP2Inputs(); }
             else if (this.gameMode === 'BOT') { i1 = Input.getP1Inputs(); i2 = BotAI.getInputs(this.car2, this.ball); }
             else if (this.gameMode === 'ONLINE') {
-                if(this.networkMode === 'HOST') { i1 = Input.getP1Inputs(); i2 = Network.remoteInputs; }
+                if(this.isHost) { i1 = Input.getP1Inputs(); i2 = Network.remoteInputs; }
                 else { Network.syncClientInput(); }
             }
 
             if (this.networkMode !== 'CLIENT') {
                 if(this.state === 'PLAYING') {
                     this.car1.applyInputs(i1); this.car2.applyInputs(i2);
+                    this.checkCarToCarCollision(this.car1, this.car2);
                 } else {
                     this.car1.applyInputs({ throttle: 0, steer: 0, boost: false }); 
                     this.car2.applyInputs({ throttle: 0, steer: 0, boost: false });
@@ -989,7 +1400,7 @@ const Game = {
         ctx.save();
         if (this.screenShake > 0.5) {
             ctx.translate((Math.random() - 0.5) * this.screenShake, (Math.random() - 0.5) * this.screenShake);
-            this.screenShake *= 0.9; 
+            this.screenShake *= 0.92; 
         }
 
         this.drawPitch();
@@ -1008,9 +1419,14 @@ const Game = {
     }
 };
 
-ModelViewer.init();
-Network.initPeer();
-Menu.show('menu-main');
+/**
+ * INITIALIZATION HANDSHAKE ENGINE
+ */
+window.addEventListener('DOMContentLoaded', () => {
+    ModelViewer.init();
+    Network.initPeer();
+    Menu.show('menu-main');
+});
 </script>
 </body>
 </html>
